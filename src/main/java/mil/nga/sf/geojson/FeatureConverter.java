@@ -7,16 +7,16 @@ import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonMappingException.Reference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.exc.MismatchedInputException;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.core.JacksonException.Reference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.exc.MismatchedInputException;
+import tools.jackson.databind.node.ObjectNode;
 
 import mil.nga.sf.util.SFException;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Feature Converter
@@ -34,8 +34,8 @@ public class FeatureConverter {
 	/**
 	 * Object mapper
 	 */
-	public final static ObjectMapper mapper = new ObjectMapper().configure(
-			DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+	public final static JsonMapper mapper = JsonMapper.builder().configure(
+			DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false).build();
 
 	/**
 	 * Convert the string content to a feature
@@ -343,7 +343,7 @@ public class FeatureConverter {
 		String stringValue = null;
 		try {
 			stringValue = mapper.writeValueAsString(object);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new SFException(
 					"Failed to write object as a String: " + object, e);
 		}
@@ -449,7 +449,7 @@ public class FeatureConverter {
 						"Modified node tree was successfully converted to a "
 								+ type.getSimpleName() + " object: " + tree);
 			}
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new SFException("Failed to convert node tree to a "
 					+ type.getSimpleName() + " object: " + tree, e);
 		}
@@ -486,7 +486,7 @@ public class FeatureConverter {
 
 				ObjectNode subNode = (ObjectNode) tree;
 				for (int i = 0; i < path.size(); i++) {
-					String fieldName = path.get(i).getFieldName();
+					String fieldName = path.get(i).getPropertyName();
 					if (i + 1 < path.size()) {
 						subNode = (ObjectNode) tree.get(fieldName);
 					} else {

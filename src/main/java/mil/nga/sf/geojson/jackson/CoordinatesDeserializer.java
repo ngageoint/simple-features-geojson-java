@@ -1,31 +1,27 @@
 package mil.nga.sf.geojson.jackson;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import mil.nga.sf.geojson.Position;
 
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
 /**
  * Coordinates Deserializer
  * 
  * @author yutzlejp
  */
-public class CoordinatesDeserializer extends JsonDeserializer<Position> {
+public class CoordinatesDeserializer extends ValueDeserializer<Position> {
 
 	/**
 	 * {@inheritDoc}
 	 */
 	@Override
-	public Position deserialize(JsonParser jp, DeserializationContext ctxt)
-			throws IOException, JsonProcessingException {
+	public Position deserialize(JsonParser jp, DeserializationContext ctxt) {
 		if (jp.isExpectedStartArrayToken()) {
 			return deserializeArray(jp, ctxt);
 		}
@@ -42,12 +38,8 @@ public class CoordinatesDeserializer extends JsonDeserializer<Position> {
 	 * @param ctxt
 	 *            context
 	 * @return position
-	 * @throws IOException upon error
-	 * @throws JsonProcessingException upon error
 	 */
-	protected Position deserializeArray(JsonParser jp,
-			DeserializationContext ctxt) throws IOException,
-			JsonProcessingException {
+	protected Position deserializeArray(JsonParser jp, DeserializationContext ctxt) {
 
 		Double x = extractDouble(jp, ctxt, false);
 		Double y = extractDouble(jp, ctxt, false);
@@ -55,7 +47,7 @@ public class CoordinatesDeserializer extends JsonDeserializer<Position> {
 
 		List<Double> additionalElements = new ArrayList<>();
 		while (jp.hasCurrentToken()
-				&& jp.getCurrentToken() != JsonToken.END_ARRAY) {
+				&& jp.currentToken() != JsonToken.END_ARRAY) {
 			Double element = extractDouble(jp, ctxt, true);
 			if (!(element == null)) {
 				additionalElements.add(element);
@@ -77,11 +69,9 @@ public class CoordinatesDeserializer extends JsonDeserializer<Position> {
 	 * @param optional
 	 *            true if optional
 	 * @return double value
-	 * @throws JsonParseException
-	 * @throws IOException
 	 */
 	private Double extractDouble(JsonParser jp, DeserializationContext ctxt,
-			boolean optional) throws JsonParseException, IOException {
+			boolean optional) {
 		JsonToken token = jp.nextToken();
 		if (token == null) {
 			if (!optional) {
