@@ -1,28 +1,23 @@
 package mil.nga.sf.geojson.jackson;
 
-import java.io.IOException;
-
 import mil.nga.sf.geojson.Position;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
 /**
  * Coordinates Serializer
  * 
  * @author yutzlejp
  */
-public class CoordinatesSerializer extends JsonSerializer<Position> {
+public class CoordinatesSerializer extends ValueSerializer<Position> {
 
 	/**
 	 * {@inheritDoc}
 	 */
 	@Override
-	public void serialize(Position value, JsonGenerator jgen,
-			SerializerProvider provider) throws IOException,
-			JsonProcessingException {
+	public void serialize(Position value, JsonGenerator jgen, SerializationContext context) {
 		jgen.writeStartArray();
 		jgen.writeNumber(value.getX());
 		jgen.writeNumber(value.getY());

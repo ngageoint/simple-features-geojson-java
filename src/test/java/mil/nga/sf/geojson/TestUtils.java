@@ -11,9 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import mil.nga.sf.LineString;
 import mil.nga.sf.LinearRing;
@@ -104,20 +104,19 @@ public class TestUtils {
 	}
 
 	public static void compareAsNodes(mil.nga.sf.Geometry simpleGeometry,
-			String input) throws JsonProcessingException, IOException {
+			String input) {
 		Geometry geometry = FeatureConverter.toGeometry(simpleGeometry);
 		compareAsNodes(geometry, input);
 	}
 
-	public static void compareAsNodes(Geometry geometry, String input)
-			throws JsonProcessingException, IOException {
+	public static void compareAsNodes(Geometry geometry, String input) {
 		JsonNode nodeFromPojo = mapper.valueToTree(geometry);
 		JsonNode nodeFromString = mapper.readTree(input);
 		assertEquals(nodeFromPojo, nodeFromString);
 	}
 
 	public static void compareAsNodesGeoJsonObject(GeoJsonObject object,
-			String input) throws JsonProcessingException, IOException {
+			String input) {
 		JsonNode nodeFromPojo = mapper.valueToTree(object);
 		JsonNode nodeFromString = mapper.readTree(input);
 		assertEquals(nodeFromPojo, nodeFromString);
